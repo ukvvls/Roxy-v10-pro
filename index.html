@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-track="science" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ROXY">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/roxy-icon-180.png">
+  <meta name="theme-color" content="#080e1a">
+  <title>ROXY — منصة الدراسة الذكية</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="icons/icon.svg" alt="ROXY" class="brand-logo-img">
+        <div>
+          <div class="brand-title">ROXY</div>
+          <div id="activeTrackLabel" class="brand-sub">الشعبة: علمي علوم (دفعة 2027)</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="track-switcher" role="group" aria-label="اختيار الشعبة">
+          <button class="track-btn active" data-track-btn="science" aria-pressed="true" onclick="window.ROXY_UI.setTrack('science')">علمي علوم</button>
+          <button class="track-btn" data-track-btn="math" aria-pressed="false" onclick="window.ROXY_UI.setTrack('math')">علمي رياضة</button>
+          <button class="track-btn" data-track-btn="arts" aria-pressed="false" onclick="window.ROXY_UI.setTrack('arts')">أدبي</button>
+        </div>
+
+        <button class="btn-ghost btn-sm" onclick="window.ROXY_UI.openSearch()">🔍 بحث</button>
+        <button class="btn-ghost btn-sm" onclick="window.ROXY_UI.toggleTheme()">🌓 المظهر</button>
+        <button class="btn-ghost btn-sm" onclick="window.ROXY_UI.exportBackup()">💾 نسخ</button>
+        <button class="btn-ghost btn-sm" onclick="window.ROXY_UI.triggerImport()">📂 استيراد</button>
+        <input id="importFileInput" type="file" accept=".json" style="display:none" onchange="window.ROXY_UI.handleImportFile(event)">
+      </div>
+    </header>
+
+    <section class="kpi-strip">
+      <div class="kpi-pill">
+        <span class="kpi-label">التقدم الكلي في المنهج</span>
+        <span id="overallPct" class="kpi-val">0%</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">المراجعة الذكية اليوم</span>
+        <span id="dueBadge" class="kpi-val">ممتاز</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">سلسلة الالتزام</span>
+        <span id="streakCount" class="kpi-val">1 يوم</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">حالة التشغيل</span>
+        <span class="kpi-val">يعمل دون اتصال</span>
+      </div>
+    </section>
+
+    <nav class="nav-tabs roxy-main-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-tab-btn="today" aria-current="page" onclick="window.ROXY_UI.setTab('today')"><span class="nav-glyph">⌂</span><span>اليوم</span></button>
+      <button class="nav-btn" data-tab-btn="curriculum" onclick="window.ROXY_UI.setTab('curriculum')"><span class="nav-glyph">▤</span><span>الدراسة والحصص</span></button>
+      <button class="nav-btn" data-tab-btn="mindmaps" onclick="window.ROXY_UI.setTab('mindmaps')"><span class="nav-glyph">◇</span><span>الخرائط</span></button>
+      <button class="nav-btn" data-tab-btn="errors" onclick="window.ROXY_UI.setTab('errors')"><span class="nav-glyph">✓</span><span>الأخطاء</span></button>
+      <div class="roxy-more-wrap">
+        <button class="nav-btn roxy-more-trigger" type="button" aria-expanded="false" onclick="const m=this.nextElementSibling; const open=m.classList.toggle('is-open'); this.setAttribute('aria-expanded',open)"><span class="nav-glyph">•••</span><span>المزيد</span></button>
+        <div class="roxy-more-menu" role="menu">
+          <button class="nav-btn" data-tab-btn="foundations" role="menuitem" onclick="window.ROXY_UI.setTab('foundations');this.closest('.roxy-more-menu').classList.remove('is-open')">التأسيس والقوانين</button>
+          <button class="nav-btn" data-tab-btn="baccalaureate" role="menuitem" onclick="window.ROXY_UI.setTab('baccalaureate');this.closest('.roxy-more-menu').classList.remove('is-open')">البكالوريا المصرية</button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <div id="searchModal" class="modal-backdrop" onclick="if(event.target===this) window.ROXY_UI.closeSearch()">
+    <div class="modal-box">
+      <div class="card-header-row" style="margin-bottom:8px;">
+        <h3 class="section-title">🔍 البحث الفوري في مكتبة ROXY</h3>
+        <button class="btn-ghost btn-sm" onclick="window.ROXY_UI.closeSearch()">إغلاق ✕</button>
+      </div>
+      <input id="offlineSearchInput" class="search-input" type="text" placeholder="ابحث عن قانون، قاعدة نحوية، حدث تاريخي، أو مصطلح..." oninput="window.ROXY_UI.runOfflineSearch()">
+      <div id="offlineSearchResults"></div>
+    </div>
+  </div>
+
+  <script src="curriculum.js"></script>
+  <script src="mindmaps.js"></script>
+  <script src="study-library.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.roxy-more-wrap')) {
+        document.querySelectorAll('.roxy-more-menu.is-open').forEach(function (m) {
+          m.classList.remove('is-open');
+          var trig = m.previousElementSibling;
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  </script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>
